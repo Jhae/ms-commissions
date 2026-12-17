@@ -1,0 +1,40 @@
+# Default values for milab.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+
+name: ms-commissions
+version: 1.0.0
+verFmt: "1-0-0"
+
+# Valores estaticos
+environment: desarollo
+namespace: default
+replicas: 1
+image:
+  repository: jharev/ms-commissions
+  tag: latest
+
+keyVault:
+  enabled: true
+
+# Valores ENV para inyectar en ms
+properties:
+  JAVA_OPTS: "-Dorg.apache.avro.SERIALIZABLE_PACKAGES=org.arones.transfers.events"
+  # Keycloak
+  QUARKUS_OIDC_AUTH_SERVER_URL: "http://host.docker.internal:9090/realms/myrealm"
+  QUARKUS_OIDC_CREDENTIALS_SECRET: "${THE_APP_OIDC_SECRET}"
+  # Kafka
+  KAFKA_BOOTSTRAP_SERVERS: kafka-rbac-svc:9092
+  KAFKA_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-commissions" password="${MS_COMISSIONS_KAFKA_PASS}";'
+  # Schema Registry Avro
+  MP_MESSAGING_CONNECTOR_SMALLRYE_KAFKA_SCHEMA_REGISTRY_URL: "http://schema-registry-svc:8081"
+  # Telemetria
+  QUARKUS_OTEL_SDK_DISABLED: "true"
+  QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT: "http://tempo.monitoring.svc.cluster.local:4317"
+  # Logs
+  QUARKUS_LOG_CATEGORY_ORG_ARONES_LEVEL: "INFO"
+  # Puerto
+  QUARKUS_HTTP_PORT: 8080
+

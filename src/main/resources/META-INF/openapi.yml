@@ -1,0 +1,197 @@
+openapi: '3.0.1'
+info:
+  contact:
+    name: Jhonatan Arones
+    email: "jhonatan98181@gmail.com"
+  title: "API Orquestador de Transferencias"
+  description: "Api para realizar transferencias"
+  version: "1.0.0"
+
+servers:
+  - url: /operations/ms-transfers-kafka-orq 
+    description: Servidor de producción
+
+tags:
+  - name: Transfers Trx
+    description: Operaciones de transacciones de transferencias para clientes
+
+paths:
+  /transfer:
+    # parameters:
+        #- $ref: "#/components/parameters/token"
+    post:
+      operationId: transfer
+      tags:
+        - Transfers Trx
+      summary: Realizar una transferencia
+      description: Orquesta la transaccion de una tranferencia
+      security:
+        - BearerAuth: []
+      requestBody:
+        description: Datos de la transferencia
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferTrxRequestDto"
+      responses:
+        "200":
+          description: "Respuesta de la operacion de transferencia"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransfersTrxResponseDto"
+        "400":
+          $ref: "#/components/responses/BadRequestValidation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+
+components:
+  # parameters:
+  #   token:
+  #     name: token
+  #     description: Bearer Token
+  #     in: header
+  #     schema:
+  #       type: string
+  #     required: true
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TransferTrxRequestDto:
+      type: object
+      description: Representacion de los datos de la transferencia
+      required:
+        - originAccNumber
+        - amount
+        - currency
+        - destinyAccount
+        - type
+      properties:
+        originAccNumber:
+          type: string
+          description: numero de cuenta origen
+          pattern: '^[0-9]+$'
+          minLength: 7
+          example: '1234567'
+        amount:
+          type: string
+          description: monto de la transferencia
+          pattern: '^(?!0+\.00$)[0-9]+\.[0-9]{2}$'
+          example: '1500.00'
+        currency:
+          enum: [PEN, USD]
+          description: moneda de la transferencia
+          example: 'PEN'
+        destinyAccount:
+          type: string
+          description: numero de cuenta destino
+          pattern: '^[0-9]+$'
+          minLength: 7
+          example: '1234567'
+        type:
+          enum: [PROPIA, TERCEROS, INTERBANCARIA]
+          description: Tipo de transferncia
+          example: 'PROPIA'
+        message:
+          type: string
+          description: mensaje de la transferencia
+          pattern: '^[a-zA-Z0-9 ]*$'
+          example: 'Un mensaje para el destinatario'
+
+    TransfersTrxResponseDto:
+      type: object
+      description: Respuesta a la operacion de transferencia
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: identificador de la operacion 
+          example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479'
+        status:
+          enum: [PROCESSING, COMPLETED, FAILED]
+          description: estado de la operacion
+          example: 'PROCESSING'
+        originAccNumber:
+          type: string
+          description: numero de cuenta origen
+          example: '1234567'
+        cliFullName:
+          type: string
+          description: nombre completo del titular de la transferencia
+          example: 'Juan Perez'
+        amount:
+          type: string
+          description: monto de la transferencia
+          example: '1500.00'
+        currency:
+          enum: [PEN, USD]
+          description: moneda de la transferencia
+          example: 'PEN'
+        destinyAccount:
+          type: string
+          description: numero de cuenta destino
+          pattern: '^[0-9]+$'
+          minLength: 7
+          example: '1234567'
+        destinyFullName:
+          type: string
+          description: nombre completo del destinatario de la transferencia
+          example: 'Carlos Lujan'
+        type:
+          enum: [PROPIA, TERCEROS, INTERBANCARIA]
+          description: Tipo de transferncia
+          example: 'PROPIA'
+        message:
+          type: string
+          description: mensaje de la transferencia
+          example: 'Un mensaje para el destinatario'
+
+        createdAt:
+          type: string
+          format: date-time
+          description: fecha de creacion de la operacion
+          example: 2026-11-13T08:55:00-05:00
+        updatedAt:
+          type: string
+          format: date-time
+          description: fecha de actualizcion de la operacion
+          example: 2026-11-13T08:55:00-05:00
+
+
+    ValidationErrorResponse:
+      type: object
+      description: Mapa de errores de validaciones
+      additionalProperties:
+        type: string
+      example:
+        nombre: El nombre debe tener al menos 3 letras
+        mail: El mail debe ser correo valido
+
+
+  responses:
+    BadRequestValidation:
+      description: Error de validaciones de datos
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationErrorResponse"
+
+    Forbidden:
+      description: "Prohibido (El token no contiene el rol requerido)"
+
+    Unauthorized:
+      description: "No autorizado (Token inválido o ausente)"
+    
+    InternalServerError:
+      description: Error interno no esperado

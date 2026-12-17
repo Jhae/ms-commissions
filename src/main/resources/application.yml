@@ -1,0 +1,120 @@
+mp:
+  messaging:
+    # Avro
+    connector:
+      smallrye-kafka:
+        schema:
+          registry:
+            # Sobreescrito Helm por ambiente
+            url: "http://localhost:8084"
+        specific:
+          avro:
+            reader: true
+        apicurio:
+          registry:
+            url: "http://localhost:8084"
+    outgoing:
+      added-commissions-event-out:
+        topic: "added-commissions-event"
+        connector: "smallrye-kafka"
+        # Avro
+        value:
+          serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
+    incoming:
+      add-commissions-cmd-in:
+        auto:
+          offset:
+            reset: "earliest"
+        topic: "add-commissions-cmd"
+        value:
+          deserializer: "io.confluent.kafka.serializers.KafkaAvroDeserializer"
+        connector: "smallrye-kafka"
+        # Confluent
+        group:
+          id: "add-commissions-cmd-group"
+
+  openapi:
+    scan:
+      disable: true
+
+kafka:
+  bootstrap:
+    # Sobreescrito Helm por ambiente
+    servers: localhost:9092
+  security:
+    protocol: SASL_PLAINTEXT
+  sasl:
+    mechanism: PLAIN
+    jaas:
+      # Sobreescrito Helm por ambiente
+      config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-commissions" password="contrasena";'
+
+quarkus:
+
+  smallrye-openapi:
+    path: /q/openapi
+    info-title: "${quarkus.application.name}"
+    info-version: "${quarkus.application.version}"
+
+  swagger-ui:
+    always-include: true
+
+  openapi:
+    generator:
+      server:
+        use: openapitools
+        base-package: org.arones.contract.mstransferskafkaorq
+        input-base-dir: src/main/resources/META-INF
+        spec: openapi.yml
+        use-rest-response: true
+        use-bean-validation: true
+
+  oidc:
+    client-id: theApp
+    # Sobreescrito Helm por ambiente
+    auth-server-url: "http://localhost:9090/realms/myrealm"
+    credentials:
+      # Sobreescrito Helm por ambiente
+      secret: KZMJqQauhuuEEI5XtKmwiaUVYcWnOcAuC88h8sETWCSS0VsWP10zEjP1v1ALUvpluU6Vfhdd7kYRW5Yj0t0Lgt
+
+  otel:
+    sdk:
+      # Sobreescrito Helm por ambiente
+      disabled: false
+    service:
+      name: "${quarkus.application.name}-${quarkus.application.version}"
+    enabled: true
+#    traces:
+#          exporter: "otlp"
+    exporter:
+      otlp:
+        protocol: grpc
+        # Sobreescrito Helm por ambiente
+        endpoint: http://localhost:4317
+
+  micrometer:
+    export:
+      prometheus:
+        enabled: true
+        path: /q/metrics
+
+  log:
+    console:
+      format: "%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%c.%M] (%t) [traceId=%X{traceId}, spanId=%X{spanId}] %s%e%n"
+    category:
+      "org.arones":
+        # Sobreescrito Helm por ambiente
+        level: DEBUG
+
+  http:
+  # Sobreescrito Helm por ambiente
+    port: 8086
+#    root-path: "/operations/ms-transfers-kafka-orq"
+#    non-application-root-path: "/q"
+    cors:
+      enabled: true
+      origins: "*"
+      methods: GET, POST, PUT, DELETE
+      exposed-headers: Content-Disposition
+      access-control-max-age: 24H
+      access-control-allow-credentials: true
