@@ -5,7 +5,7 @@
 # This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
 
 name: ms-commissions
-version: 1.0.0
+version: 1.0.0-SNAPSHOT
 verFmt: "1-0-0"
 
 # Valores estaticos
@@ -14,7 +14,7 @@ namespace: default
 replicas: 1
 image:
   repository: jharev/ms-commissions
-  tag: latest
+  tag: 1.0.0-SNAPSHOT
 
 keyVault:
   enabled: false
@@ -27,7 +27,7 @@ properties:
   QUARKUS_OIDC_CREDENTIALS_SECRET: "KZMJqQauhuuEEI5XtKmwiaUVYcWnOcAuC88h8sETWCSS0VsWP10zEjP1v1ALUvpluU6Vfhdd7kYRW5Yj0t0Lgt"
   # Kafka
   KAFKA_BOOTSTRAP_SERVERS: kafka-rbac-svc:9092
-  KAFKA_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-tranfers-kafka-orq" password="contrasena";'
+  KAFKA_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-commissions" password="contrasena";'
   # Schema Registry Avro
   MP_MESSAGING_CONNECTOR_SMALLRYE_KAFKA_SCHEMA_REGISTRY_URL: "http://schema-registry-svc:8081"
   # Telemetria
